@@ -19,6 +19,8 @@ import { DND_KIT_COLLISION_PRIORITY } from '@/ui/utilities/drag-and-drop/constan
 
 const StyledColumn = styled.div`
   background-color: ${themeCssVariables.background.primary};
+  border-radius: ${themeCssVariables.border.radius.lg};
+  box-shadow: ${themeCssVariables.boxShadow.light};
   display: flex;
   flex-direction: column;
   max-width: var(
