@@ -59,7 +59,7 @@ const StyledTitle = styled.div<{ titleColor?: string }>`
   color: ${({ titleColor }) =>
     titleColor ?? themeCssVariables.font.color.primary};
   display: flex;
-  font-size: ${themeCssVariables.font.size.md};
+  font-size: ${themeCssVariables.font.size.lg};
   font-weight: ${themeCssVariables.font.weight.semiBold};
   gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
@@ -85,6 +85,7 @@ const StyledRight = styled.div<{ centerTitle?: boolean }>`
 `;
 
 const StyledSurfaceTitle = styled(StyledTitle)`
+  font-size: ${themeCssVariables.font.size.md};
   overflow: hidden;
   width: 100%;
 `;
