@@ -3,48 +3,48 @@ import { token } from '../token';
 export const BLUE_COLOR_TOKENS = {
   scale: {
     blue1: token({
-      light: 'color(display-p3 0.992 0.992 0.996)',
+      light: 'color(display-p3 0.984 0.992 1)',
       dark: 'color(display-p3 0.068 0.074 0.118)',
     }),
     blue2: token({
-      light: 'color(display-p3 0.971 0.977 0.998)',
+      light: 'color(display-p3 0.961 0.976 0.996)',
       dark: 'color(display-p3 0.081 0.089 0.144)',
     }),
     blue3: token({
-      light: 'color(display-p3 0.933 0.948 0.992)',
+      light: 'color(display-p3 0.933 0.965 0.992)',
       dark: 'color(display-p3 0.105 0.141 0.275)',
     }),
     blue4: token({
-      light: 'color(display-p3 0.885 0.914 1)',
+      light: 'color(display-p3 0.867 0.937 0.988)',
       dark: 'color(display-p3 0.129 0.18 0.369)',
     }),
     blue5: token({
-      light: 'color(display-p3 0.831 0.87 1)',
+      light: 'color(display-p3 0.804 0.902 0.98)',
       dark: 'color(display-p3 0.163 0.22 0.439)',
     }),
     blue6: token({
-      light: 'color(display-p3 0.767 0.814 0.995)',
+      light: 'color(display-p3 0.71 0.851 0.969)',
       dark: 'color(display-p3 0.203 0.262 0.5)',
     }),
     blue7: token({
-      light: 'color(display-p3 0.685 0.74 0.957)',
+      light: 'color(display-p3 0.573 0.776 0.949)',
       dark: 'color(display-p3 0.245 0.309 0.575)',
     }),
     blue8: token({
-      light: 'color(display-p3 0.569 0.639 0.916)',
+      light: 'color(display-p3 0.388 0.682 0.925)',
       dark: 'color(display-p3 0.285 0.362 0.674)',
     }),
-    blue9: token('color(display-p3 0.276 0.384 0.837)'),
+    blue9: token('color(display-p3 0.184 0.537 0.941)'),
     blue10: token({
-      light: 'color(display-p3 0.234 0.343 0.801)',
+      light: 'color(display-p3 0.165 0.482 0.859)',
       dark: 'color(display-p3 0.354 0.445 0.866)',
     }),
     blue11: token({
-      light: 'color(display-p3 0.256 0.354 0.755)',
+      light: 'color(display-p3 0.122 0.388 0.702)',
       dark: 'color(display-p3 0.63 0.69 1)',
     }),
     blue12: token({
-      light: 'color(display-p3 0.133 0.175 0.348)',
+      light: 'color(display-p3 0.078 0.212 0.373)',
       dark: 'color(display-p3 0.848 0.881 0.99)',
     }),
   },
