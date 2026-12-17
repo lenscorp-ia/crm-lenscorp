@@ -44,10 +44,15 @@ type StyledItemProps = Pick<
 
 const StyledItem = styled.button<StyledItemProps>`
   align-items: center;
-  background: ${({ active, variant }) =>
-    active || variant === 'placeholder'
-      ? themeCssVariables.background.transparent.light
-      : 'transparent'};
+  background: ${({ active, variant }) => {
+    if (active === true) {
+      return themeCssVariables.accent.accent4;
+    }
+    if (variant === 'placeholder') {
+      return themeCssVariables.background.transparent.light;
+    }
+    return 'transparent';
+  }};
   border: ${({ isSelectedInEditMode }) =>
     isSelectedInEditMode
       ? `1px solid ${themeCssVariables.color.blue}`

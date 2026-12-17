@@ -7,47 +7,47 @@ export const GRAY_COLOR_TOKENS = {
       dark: 'color(display-p3 0.09 0.09 0.09)',
     }),
     gray2: token({
-      light: 'color(display-p3 0.988 0.988 0.988)',
+      light: 'color(display-p3 0.992 0.992 0.996)',
       dark: 'color(display-p3 0.106 0.106 0.106)',
     }),
     gray3: token({
-      light: 'color(display-p3 0.976 0.976 0.976)',
+      light: 'color(display-p3 0.976 0.98 0.984)',
       dark: 'color(display-p3 0.098 0.098 0.098)',
     }),
     gray4: token({
-      light: 'color(display-p3 0.945 0.945 0.945)',
+      light: 'color(display-p3 0.949 0.957 0.969)',
       dark: 'color(display-p3 0.114 0.114 0.114)',
     }),
     gray5: token({
-      light: 'color(display-p3 0.922 0.922 0.922)',
+      light: 'color(display-p3 0.918 0.925 0.941)',
       dark: 'color(display-p3 0.133 0.133 0.133)',
     }),
     gray6: token({
-      light: 'color(display-p3 0.839 0.839 0.839)',
+      light: 'color(display-p3 0.816 0.835 0.867)',
       dark: 'color(display-p3 0.282 0.282 0.282)',
     }),
     gray7: token({
-      light: 'color(display-p3 0.8 0.8 0.8)',
+      light: 'color(display-p3 0.769 0.792 0.831)',
       dark: 'color(display-p3 0.298 0.298 0.298)',
     }),
     gray8: token({
-      light: 'color(display-p3 0.702 0.702 0.702)',
+      light: 'color(display-p3 0.643 0.675 0.725)',
       dark: 'color(display-p3 0.4 0.4 0.4)',
     }),
     gray9: token({
-      light: 'color(display-p3 0.6 0.6 0.6)',
+      light: 'color(display-p3 0.596 0.635 0.702)',
       dark: 'color(display-p3 0.506 0.506 0.506)',
     }),
     gray10: token({
-      light: 'color(display-p3 0.514 0.514 0.514)',
+      light: 'color(display-p3 0.478 0.518 0.588)',
       dark: 'color(display-p3 0.482 0.482 0.482)',
     }),
     gray11: token({
-      light: 'color(display-p3 0.4 0.4 0.4)',
+      light: 'color(display-p3 0.4 0.439 0.522)',
       dark: 'color(display-p3 0.702 0.702 0.702)',
     }),
     gray12: token({
-      light: 'color(display-p3 0.2 0.2 0.2)',
+      light: 'color(display-p3 0.063 0.094 0.157)',
       dark: 'color(display-p3 0.922 0.922 0.922)',
     }),
   },
