@@ -15,12 +15,11 @@ import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { type IconComponent, IconX } from 'twenty-ui/icon';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 import { MOBILE_VIEWPORT, useTheme, themeCssVariables } from 'twenty-ui/theme';
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { getWorkspaceAvatarColorSeed } from '@/workspace/utils/getWorkspaceAvatarColorSeed';
+import {
+  PageHeaderCurrentUser,
+  PageHeaderWorkspaceName,
+} from '@/ui/layout/page/components/PageHeaderWorkspaceAndUser';
 
 const StyledTopBarContainer = styled.div<{ isMobile: boolean }>`
   align-items: center;
@@ -81,38 +80,6 @@ const StyledPageActionContainer = styled.div`
   min-width: 0;
 `;
 
-const StyledBreadcrumb = styled.div`
-  align-items: center;
-  color: ${themeCssVariables.font.color.tertiary};
-  display: flex;
-  font-size: ${themeCssVariables.font.size.md};
-  gap: ${themeCssVariables.spacing[1]};
-  white-space: nowrap;
-
-  @media (max-width: ${MOBILE_VIEWPORT}px) {
-    display: none;
-  }
-`;
-
-const StyledUserContainer = styled.div`
-  align-items: center;
-  display: flex;
-  flex: 0 0 auto;
-  gap: ${themeCssVariables.spacing[2]};
-  margin-left: ${themeCssVariables.spacing[2]};
-
-  @media (max-width: ${MOBILE_VIEWPORT}px) {
-    display: none;
-  }
-`;
-
-const StyledUserName = styled.span`
-  color: ${themeCssVariables.font.color.primary};
-  font-size: ${themeCssVariables.font.size.md};
-  font-weight: ${themeCssVariables.font.weight.medium};
-  white-space: nowrap;
-`;
-
 const StyledIconContainer = styled.div`
   align-items: center;
   display: flex;
@@ -140,16 +107,6 @@ export const PageHeader = ({
   const isSettingsPage = useIsSettingsPage();
   const theme = useTheme();
   const isNavigationDrawerExpanded = useNavigationDrawerExpanded();
-  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
-
-  const userFullName = [
-    currentWorkspaceMember?.name?.firstName,
-    currentWorkspaceMember?.name?.lastName,
-  ]
-    .filter(isDefined)
-    .join(' ')
-    .trim();
 
   return (
     <AnimatePresence initial={false}>
@@ -170,12 +127,7 @@ export const PageHeader = ({
           )}
 
           <StyledTopBarIconStyledTitleContainer>
-            {isDefined(title) && isDefined(currentWorkspace?.displayName) && (
-              <StyledBreadcrumb>
-                <span>{currentWorkspace?.displayName}</span>
-                <span>/</span>
-              </StyledBreadcrumb>
-            )}
+            {isDefined(title) && <PageHeaderWorkspaceName />}
             {Icon && (
               <StyledIconContainer>
                 <Icon size={theme.icon.size.md} />
@@ -198,18 +150,7 @@ export const PageHeader = ({
           {children}
           {isMobile && <FrontComponentMediaSessionIndicator />}
         </StyledPageActionContainer>
-        {!isMobile && userFullName !== '' && (
-          <StyledUserContainer>
-            <StyledUserName>{userFullName}</StyledUserName>
-            <Avatar
-              name={userFullName}
-              colorSeed={getWorkspaceAvatarColorSeed(
-                currentWorkspace?.displayName,
-              )}
-              size="md"
-            />
-          </StyledUserContainer>
-        )}
+        {!isMobile && <PageHeaderCurrentUser />}
       </StyledTopBarContainer>
     </AnimatePresence>
   );

@@ -5,6 +5,10 @@ import { useWorkspaceSurfaceHeaderPortal } from '@/ui/layout/hooks/useWorkspaceS
 import { Breadcrumb } from '@/ui/navigation/bread-crumb/components/Breadcrumb';
 import { type BreadcrumbProps } from '@/ui/navigation/bread-crumb/types/BreadcrumbProps';
 import { PAGE_ACTION_CONTAINER_CLICK_OUTSIDE_ID } from '@/ui/layout/page/constants/PageActionContainerClickOutsideId';
+import {
+  PageHeaderCurrentUser,
+  PageHeaderWorkspaceName,
+} from '@/ui/layout/page/components/PageHeaderWorkspaceAndUser';
 import { NavigationDrawerCollapseButton } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerCollapseButton';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
@@ -160,6 +164,9 @@ export const PageCardHeader = ({
         {isDefined(breadcrumb)
           ? breadcrumb
           : isDefined(links) && <Breadcrumb links={links} />}
+        {!isDefined(breadcrumb) && !isDefined(links) && hasTitleContent && (
+          <PageHeaderWorkspaceName />
+        )}
         {!shouldCenterTitle && hasTitleContent && (
           <StyledTitle titleColor={titleColor}>{titleContent}</StyledTitle>
         )}
@@ -174,6 +181,7 @@ export const PageCardHeader = ({
         data-click-outside-id={PAGE_ACTION_CONTAINER_CLICK_OUTSIDE_ID}
       >
         {actionButton}
+        {!isMobile && <PageHeaderCurrentUser />}
       </StyledRight>
     </StyledHeader>
   );
