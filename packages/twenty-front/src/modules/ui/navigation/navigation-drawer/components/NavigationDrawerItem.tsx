@@ -60,7 +60,7 @@ const StyledItem = styled.button<StyledItemProps>`
     isSelectedInEditMode
       ? `1px solid ${themeCssVariables.color.blue}`
       : '1px solid transparent'};
-  border-radius: ${themeCssVariables.border.radius.md};
+  border-radius: ${themeCssVariables.border.radius.lg};
   box-sizing: border-box;
   color: ${({ active, isSoon, variant }) => {
     if (variant === 'placeholder') {
