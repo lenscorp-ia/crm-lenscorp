@@ -52,6 +52,7 @@ const StyledPageContainer = styled.div`
 `;
 
 const StyledNavigationDrawerWrapper = styled.div`
+  background: ${themeCssVariables.background.primary};
   flex-shrink: 0;
 
   @media print {

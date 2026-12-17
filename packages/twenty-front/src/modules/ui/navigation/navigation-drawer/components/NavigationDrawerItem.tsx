@@ -84,7 +84,7 @@ const StyledItem = styled.button<StyledItemProps>`
   font-size: ${themeCssVariables.font.size.md};
   height: ${({ isNavigationDrawerExpanded }) =>
     isNavigationDrawerExpanded
-      ? themeCssVariables.spacing[7]
+      ? themeCssVariables.spacing[9]
       : `${NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE}px`};
   margin-top: ${({ indentationLevel }) =>
     indentationLevel === 2 ? '2px' : '0'};
