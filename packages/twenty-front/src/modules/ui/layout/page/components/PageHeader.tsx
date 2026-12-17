@@ -19,7 +19,7 @@ import { MOBILE_VIEWPORT, useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 const StyledTopBarContainer = styled.div<{ isMobile: boolean }>`
   align-items: center;
-  background: ${themeCssVariables.background.noisy};
+  background: ${themeCssVariables.grayScale.gray4};
   color: ${themeCssVariables.font.color.primary};
   display: flex;
   flex-direction: row;
