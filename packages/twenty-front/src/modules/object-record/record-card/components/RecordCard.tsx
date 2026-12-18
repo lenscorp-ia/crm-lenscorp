@@ -9,7 +9,7 @@ const StyledBoardCard = styled.div<{
 
   background-color: var(--record-card-background-color);
   border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.md};
+  border-radius: 8px;
   box-shadow: ${themeCssVariables.boxShadow.light};
   color: ${themeCssVariables.font.color.primary};
   cursor: pointer;
