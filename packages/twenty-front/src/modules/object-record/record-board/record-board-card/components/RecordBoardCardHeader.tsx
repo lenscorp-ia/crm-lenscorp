@@ -41,6 +41,7 @@ const StyledCheckboxContainer = styled.div`
 const StyledRecordChipContainer = styled.div`
   display: flex;
   flex: 1 1 auto;
+  font-size: 15px;
   overflow: hidden;
 `;
 
@@ -81,7 +82,7 @@ export const RecordBoardCardHeader = () => {
       : 'MOUSE_DOWN';
 
   return (
-    <RecordCardHeaderContainer isCompact={isCompactModeActive}>
+    <RecordCardHeaderContainer isCompact={isCompactModeActive} padding="0">
       <StyledRecordChipContainer>
         <StopPropagationContainer>
           {isDefined(recordStore) && (
@@ -89,6 +90,7 @@ export const RecordBoardCardHeader = () => {
               objectNameSingular={objectMetadataItem.nameSingular}
               record={recordStore}
               variant="ghost"
+              isIconHidden
               onClick={() => {
                 activateBoardCard({ rowIndex, columnIndex });
                 unfocusBoardCard();

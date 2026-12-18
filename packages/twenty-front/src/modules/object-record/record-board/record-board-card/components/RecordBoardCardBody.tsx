@@ -64,7 +64,7 @@ export const RecordBoardCardBody = () => {
   };
 
   return (
-    <RecordCardBodyContainer>
+    <RecordCardBodyContainer padding="0">
       {visibleRecordFieldsExceptLabelIdentifier.map((recordField, index) => {
         const correspondingFieldDefinition =
           fieldDefinitionByFieldMetadataItemId[recordField.fieldMetadataItemId];

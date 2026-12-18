@@ -8,6 +8,8 @@ import { useActiveRecordBoardCard } from '@/object-record/record-board/hooks/use
 import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/useFocusedRecordBoardCard';
 import { RecordBoardCardCellEditModePortal } from '@/object-record/record-board/record-board-card/anchored-portal/components/RecordBoardCardCellEditModePortal';
 import { RecordBoardCardCellHoveredPortal } from '@/object-record/record-board/record-board-card/anchored-portal/components/RecordBoardCardCellHoveredPortal';
+import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
+import { RecordBoardCardAvatar } from '@/object-record/record-board/record-board-card/components/RecordBoardCardAvatar';
 import { RecordBoardCardBody } from '@/object-record/record-board/record-board-card/components/RecordBoardCardBody';
 import { RecordBoardCardHeader } from '@/object-record/record-board/record-board-card/components/RecordBoardCardHeader';
 import { RECORD_BOARD_CARD_CLICK_OUTSIDE_ID } from '@/object-record/record-board/record-board-card/constants/RecordBoardCardClickOutsideId';
@@ -29,6 +31,7 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebouncedCallback } from 'use-debounce';
@@ -40,6 +43,22 @@ const StyledCardContainer = styled.div<{ isPrimaryMultiDrag?: boolean }>`
   z-index: ${({ isPrimaryMultiDrag }) => (isPrimaryMultiDrag ? '10' : 'auto')};
 `;
 
+const StyledCardLayout = styled.div`
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+`;
+
+const StyledCardContent = styled.div`
+  flex: 1;
+  min-width: 0;
+
+  & > :first-child {
+    height: 22px;
+  }
+`;
+
 const StyledBoardCardWrapper = styled.div`
   padding-bottom: ${themeCssVariables.spacing[2]};
   width: 100%;
@@ -49,6 +68,8 @@ export const RecordBoardCard = () => {
   const { recordId, rowIndex, columnIndex, isDragOverlay } = useContext(
     RecordBoardCardContext,
   );
+
+  const { objectMetadataItem } = useContext(RecordBoardContext);
 
   const recordBoardId = useAvailableComponentInstanceIdOrThrow(
     RecordBoardComponentInstanceContext,
@@ -137,14 +158,24 @@ export const RecordBoardCard = () => {
             onClick={handleCardClick}
             isDragging={!isDragOverlay && isRecordIdSecondaryDragMultiple}
           >
-            <RecordBoardCardHeader />
-            <Collapsible.Root
-              open={recordBoardCardIsExpanded || !isCompactModeActive}
-            >
-              <Collapsible.Panel>
-                <RecordBoardCardBody />
-              </Collapsible.Panel>
-            </Collapsible.Root>
+            <StyledCardLayout>
+              {isDefined(recordStore) && (
+                <RecordBoardCardAvatar
+                  objectNameSingular={objectMetadataItem.nameSingular}
+                  record={recordStore}
+                />
+              )}
+              <StyledCardContent>
+                <RecordBoardCardHeader />
+                <Collapsible.Root
+                  open={recordBoardCardIsExpanded || !isCompactModeActive}
+                >
+                  <Collapsible.Panel>
+                    <RecordBoardCardBody />
+                  </Collapsible.Panel>
+                </Collapsible.Root>
+              </StyledCardContent>
+            </StyledCardLayout>
           </RecordCard>
         </StyledCardContainer>
         {!isDragOverlay && (

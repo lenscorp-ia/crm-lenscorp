@@ -4,6 +4,7 @@ import { useContext } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
+import { isManyToOneRelationField } from '@/object-metadata/utils/isManyToOneRelationField';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
 import { RECORD_BOARD_COLUMN_WIDTH } from '@/object-record/record-board/constants/RecordBoardColumnWidth';
 import { RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME } from '@/object-record/record-board/constants/RecordBoardColumnWidthCssVariableName';
@@ -16,6 +17,7 @@ import { isRecordBoardViewSettingsReadOnlyComponentState } from '@/object-record
 import { hasAnySoftDeleteFilterOnViewComponentSelector } from '@/object-record/record-filter/states/hasAnySoftDeleteFilterOnView';
 import { RecordGroupAggregateDropdown } from '@/object-record/record-group/components/RecordGroupAggregateDropdown';
 import { RecordGroupChip } from '@/object-record/record-group/components/RecordGroupChip';
+import { RecordGroupDefinitionType } from '@/object-record/record-group/types/RecordGroupDefinition';
 import { recordIndexAggregateDisplayLabelComponentState } from '@/object-record/record-index/states/recordIndexAggregateDisplayLabelComponentState';
 import { recordIndexAggregateDisplayValueForGroupValueComponentFamilyState } from '@/object-record/record-index/states/recordIndexAggregateDisplayValueForGroupValueComponentFamilyState';
 import { RecordTableWidgetContext } from '@/object-record/record-table-widget/contexts/RecordTableWidgetContext';
@@ -73,7 +75,6 @@ const StyledHeaderActions = styled.div`
 `;
 
 const StyledHeaderContainer = styled.div`
-  background: ${themeCssVariables.background.primary};
   display: flex;
   justify-content: space-between;
   width: 100%;
@@ -86,7 +87,8 @@ const StyledLeftContainer = styled.div`
 `;
 
 const StyledColumn = styled.div`
-  background-color: ${themeCssVariables.background.primary};
+  background-color: ${themeCssVariables.grayScale.gray5};
+  border-radius: 20px 20px 0 0;
   display: flex;
   flex-direction: column;
   max-width: var(
@@ -98,13 +100,35 @@ const StyledColumn = styled.div`
     ${RECORD_BOARD_COLUMN_WIDTH}px
   );
 
-  padding: ${themeCssVariables.spacing[2]};
+  margin-right: 12px;
+  padding: 0 ${themeCssVariables.spacing[2]} 0 14px;
 
   position: relative;
+`;
 
-  &[data-has-left-border='true'] {
-    border-left: 1px solid ${themeCssVariables.border.color.light};
-  }
+const StyledGroupTitle = styled.div`
+  align-items: center;
+  color: ${themeCssVariables.font.color.primary};
+  display: flex;
+  font-size: 15px;
+  font-weight: ${themeCssVariables.font.weight.semiBold};
+  gap: 9px;
+  min-width: 0;
+`;
+
+const StyledGroupTitleLabel = styled.span`
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+const StyledGroupDot = styled.span`
+  border: 1px solid;
+  border-radius: 50%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  height: 10px;
+  width: 10px;
 `;
 
 const StyledTagContainer = styled.div`
@@ -116,7 +140,9 @@ const StyledTagContainer = styled.div`
 const StyledAggregateDropdownContainer = styled.div<{
   isNonInteractive: boolean;
 }>`
+  color: ${themeCssVariables.font.color.tertiary};
   display: flex;
+  font-family: ${themeCssVariables.code.font.family};
   pointer-events: ${({ isNonInteractive }) =>
     isNonInteractive ? 'none' : 'auto'};
 `;
@@ -127,9 +153,7 @@ const StyledDropdownContainer = styled.div`
 `;
 
 export const RecordBoardColumnHeader = () => {
-  const { columnDefinition, columnIndex } = useContext(
-    RecordBoardColumnContext,
-  );
+  const { columnDefinition } = useContext(RecordBoardColumnContext);
 
   const {
     onPointerCancel: handlePointerCancel,
@@ -209,8 +233,32 @@ export const RecordBoardColumnHeader = () => {
     });
   };
 
+  const dotColor =
+    columnDefinition.type === RecordGroupDefinitionType.Value &&
+    columnDefinition.color !== 'transparent' &&
+    !isManyToOneRelationField(selectFieldMetadataItem)
+      ? columnDefinition.color
+      : null;
+
+  const groupTitle = isDefined(dotColor) ? (
+    <StyledGroupTitle>
+      <StyledGroupDot
+        style={{
+          backgroundColor: themeCssVariables.tag.background[dotColor],
+          borderColor: `color-mix(in srgb, ${themeCssVariables.tag.text[dotColor]} 45%, transparent)`,
+        }}
+      />
+      <StyledGroupTitleLabel>{columnDefinition.title}</StyledGroupTitleLabel>
+    </StyledGroupTitle>
+  ) : (
+    <RecordGroupChip
+      recordGroupDefinition={columnDefinition}
+      fieldMetadataItem={selectFieldMetadataItem}
+    />
+  );
+
   return (
-    <StyledColumn data-has-left-border={columnIndex > 0 ? 'true' : undefined}>
+    <StyledColumn>
       <DragDropItemSortableHandle
         fill
         disabled={isRecordBoardViewSettingsReadOnly}
@@ -225,22 +273,14 @@ export const RecordBoardColumnHeader = () => {
             <StyledLeftContainer>
               <StyledDropdownContainer>
                 {isRecordBoardViewSettingsReadOnly ? (
-                  <StyledTagContainer>
-                    <RecordGroupChip
-                      recordGroupDefinition={columnDefinition}
-                      fieldMetadataItem={selectFieldMetadataItem}
-                    />
-                  </StyledTagContainer>
+                  <StyledTagContainer>{groupTitle}</StyledTagContainer>
                 ) : (
                   <DropdownRoot dropdownId={dropdownId} type="menu">
                     <Dropdown.Trigger
                       nativeButton={false}
                       render={<StyledTagContainer />}
                     >
-                      <RecordGroupChip
-                        recordGroupDefinition={columnDefinition}
-                        fieldMetadataItem={selectFieldMetadataItem}
-                      />
+                      {groupTitle}
                     </Dropdown.Trigger>
                     <DropdownContent
                       aria-label={t`Column options`}
