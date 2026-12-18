@@ -126,6 +126,7 @@ const StyledGroupDot = styled.span`
   border: 1px solid;
   border-radius: 50%;
   box-sizing: border-box;
+  corner-shape: round;
   flex-shrink: 0;
   height: 10px;
   width: 10px;
@@ -145,6 +146,10 @@ const StyledAggregateDropdownContainer = styled.div<{
   font-family: ${themeCssVariables.code.font.family};
   pointer-events: ${({ isNonInteractive }) =>
     isNonInteractive ? 'none' : 'auto'};
+
+  & button {
+    background-color: transparent;
+  }
 `;
 
 const StyledDropdownContainer = styled.div`

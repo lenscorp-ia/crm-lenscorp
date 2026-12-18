@@ -28,6 +28,10 @@ const StyledNewButtonContainer = styled.div`
     height: 64px;
     justify-content: center;
     padding-bottom: 0;
+
+    & > button {
+      align-self: center;
+    }
   }
 `;
 
