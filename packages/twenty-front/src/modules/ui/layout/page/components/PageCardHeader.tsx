@@ -26,6 +26,7 @@ type PageCardHeaderProps = {
   actionButton?: ReactNode;
   centerTitle?: boolean;
   titleColor?: string;
+  isLargeTitle?: boolean;
 };
 
 const StyledHeader = styled.div<{ centerTitle?: boolean }>`
@@ -54,12 +55,18 @@ const StyledLeft = styled.div`
   width: 100%;
 `;
 
-const StyledTitle = styled.div<{ titleColor?: string }>`
+const StyledTitle = styled.div<{
+  titleColor?: string;
+  isLargeTitle?: boolean;
+}>`
   align-items: center;
   color: ${({ titleColor }) =>
     titleColor ?? themeCssVariables.font.color.primary};
   display: flex;
-  font-size: ${themeCssVariables.font.size.lg};
+  font-size: ${({ isLargeTitle }) =>
+    isLargeTitle
+      ? themeCssVariables.font.size.xl
+      : themeCssVariables.font.size.lg};
   font-weight: ${themeCssVariables.font.weight.semiBold};
   gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
@@ -106,6 +113,7 @@ export const PageCardHeader = ({
   actionButton,
   centerTitle = false,
   titleColor,
+  isLargeTitle = false,
 }: PageCardHeaderProps) => {
   const isMobile = useIsMobile();
   const isNavigationDrawerExpanded = useNavigationDrawerExpanded();
@@ -169,7 +177,9 @@ export const PageCardHeader = ({
           <PageHeaderWorkspaceName />
         )}
         {!shouldCenterTitle && hasTitleContent && (
-          <StyledTitle titleColor={titleColor}>{titleContent}</StyledTitle>
+          <StyledTitle titleColor={titleColor} isLargeTitle={isLargeTitle}>
+            {titleContent}
+          </StyledTitle>
         )}
       </StyledLeft>
       {shouldCenterTitle && (

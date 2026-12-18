@@ -35,6 +35,7 @@ export const StandalonePageHeader = ({
     <PageCardHeader
       icon={isDefined(Icon) ? <Icon size={theme.icon.size.md} /> : undefined}
       title={title}
+      isLargeTitle
       actionButton={
         <>
           <StandalonePageCommandMenu />
