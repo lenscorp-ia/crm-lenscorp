@@ -7,14 +7,12 @@ import { getTabsByDisplayMode } from '@/page-layout/utils/getTabsByDisplayMode';
 import { getTabsRenderableForTargetObject } from '@/page-layout/utils/getTabsRenderableForTargetObject';
 import { getTabsWithVisibleWidgets } from '@/page-layout/utils/getTabsWithVisibleWidgets';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
-import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { isDefined } from 'twenty-shared/utils';
 import { useIsMobile } from 'twenty-ui/utilities';
 
 export const usePageLayoutRenderableTabs = () => {
   const isMobile = useIsMobile();
   const { targetRecordIdentifier } = useLayoutRenderingContext();
-  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
   const { currentPageLayout } = useCurrentPageLayoutOrThrow();
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -45,7 +43,8 @@ export const usePageLayoutRenderableTabs = () => {
     tabs: renderableTabs,
     pageLayoutType: currentPageLayout.type,
     isMobile,
-    isInSidePanel,
+    // The side panel shows a record as a window with the fields pinned on the left.
+    isInSidePanel: false,
     isFirstTabPinned: getIsFirstTabPinned(currentPageLayout),
   });
 

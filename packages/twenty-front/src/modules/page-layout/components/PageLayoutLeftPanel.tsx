@@ -64,7 +64,7 @@ export const PageLayoutLeftPanel = ({
   });
 
   return (
-    <StyledContainer>
+    <StyledContainer data-page-layout-left-panel="">
       <PageLayoutScrollResetEffect
         pageLayoutTabId={pinnedLeftTabId}
         scrollWrapperInstanceId={scrollWrapperInstanceId}

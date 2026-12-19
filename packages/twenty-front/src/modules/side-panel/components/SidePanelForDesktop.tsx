@@ -4,6 +4,8 @@ import { SidePanelRouter } from '@/side-panel/components/SidePanelRouter';
 import { SidePanelWidthEffect } from '@/side-panel/components/SidePanelWidthEffect';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
 import { SIDE_PANEL_CONSTRAINTS } from '@/side-panel/constants/SidePanelConstraints';
+import { useCurrentSidePanelRoutedPath } from '@/side-panel/routing/hooks/useCurrentSidePanelRoutedPath';
+import { getRecordShowParamsFromPath } from '@/side-panel/routing/utils/getRecordShowParamsFromPath';
 import { useSidePanelCloseAnimationCompleteCleanup } from '@/side-panel/hooks/useSidePanelCloseAnimationCompleteCleanup';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
@@ -13,6 +15,9 @@ import {
   sidePanelWidthState,
 } from '@/side-panel/states/sidePanelWidthState';
 import { DialogContainerContext } from '@/ui/layout/dialog/contexts/DialogContainerContext';
+import { RootStackingContextZIndices } from '@/ui/layout/constants/RootStackingContextZIndices';
+import { NAVIGATION_DRAWER_WIDTH_VAR } from '@/ui/navigation/states/navigationDrawerWidthState';
+import { PAGE_LAYOUT_LEFT_PANEL_CONTAINER_WIDTH } from '@/page-layout/constants/PageLayoutLeftPanelContainerWidth';
 import { ResizeHandle } from 'twenty-ui/primitives/layout';
 import { useLingui } from '@lingui/react/macro';
 import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
@@ -24,6 +29,7 @@ import { styled } from '@linaria/react';
 import { useReducedMotion } from 'framer-motion';
 import { useStore } from 'jotai';
 import { type AnimationEvent, useCallback, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledSidePanelWrapper = styled.div<{
@@ -49,6 +55,77 @@ const StyledSidePanelWrapper = styled.div<{
     animation: sidePanelShrinkFromFullWidth
       calc(${themeCssVariables.animation.duration.normal} * 1s);
   }
+
+  @keyframes sidePanelRecordWindowIn {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  &[data-record-window='true'] {
+    animation: sidePanelRecordWindowIn
+      calc(${themeCssVariables.animation.duration.normal} * 1s);
+    border-radius: 24px;
+    bottom: 12px;
+    box-shadow: 0 24px 64px rgba(15, 21, 42, 0.24);
+    left: calc(var(${NAVIGATION_DRAWER_WIDTH_VAR}) + 12px);
+    position: fixed;
+    right: 12px;
+    top: 12px;
+    transition: opacity
+      calc(${themeCssVariables.animation.duration.normal} * 1s);
+    width: auto;
+    z-index: ${RootStackingContextZIndices.SidePanel};
+  }
+
+  &[data-record-window='true'][data-open='false'] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &[data-record-window='true'] > aside {
+    border-left: none;
+    width: 100%;
+  }
+
+  &[data-record-window='true'] [data-side-panel-top-bar] {
+    background:
+      linear-gradient(
+          to right,
+          transparent ${PAGE_LAYOUT_LEFT_PANEL_CONTAINER_WIDTH}px,
+          ${themeCssVariables.border.color.medium}
+            ${PAGE_LAYOUT_LEFT_PANEL_CONTAINER_WIDTH}px
+        )
+        bottom / 100% 1px no-repeat,
+      linear-gradient(
+        to right,
+        ${themeCssVariables.grayScale.gray4}
+          ${PAGE_LAYOUT_LEFT_PANEL_CONTAINER_WIDTH}px,
+        ${themeCssVariables.background.primary}
+          ${PAGE_LAYOUT_LEFT_PANEL_CONTAINER_WIDTH}px
+      );
+    border-bottom: none;
+    height: 72px;
+    padding: 0 ${themeCssVariables.spacing[4]} 0 20px;
+  }
+
+  &[data-record-window='true'] [data-side-panel-top-bar] h3 {
+    font-size: 22px;
+  }
+
+  &[data-record-window='true'] [data-page-layout-left-panel] {
+    --record-card-background-color: ${themeCssVariables.grayScale.gray4};
+
+    border-right: none;
+  }
+`;
+
+const StyledRecordWindowBackdrop = styled.div`
+  background: rgba(15, 21, 42, 0.46);
+  inset: 0;
+  position: fixed;
+  z-index: ${RootStackingContextZIndices.SidePanel};
 `;
 
 const StyledSidePanel = styled.aside<{ isShrinkingFromFullWidth: boolean }>`
@@ -83,6 +160,10 @@ export const SidePanelForDesktop = () => {
   const { sidePanelCloseAnimationCompleteCleanup } =
     useSidePanelCloseAnimationCompleteCleanup();
   const shouldReduceMotion = useReducedMotion();
+  const sidePanelRoutedPath = useCurrentSidePanelRoutedPath();
+  const isRecordWindow =
+    isDefined(sidePanelRoutedPath) &&
+    isDefined(getRecordShowParamsFromPath(sidePanelRoutedPath));
 
   const [modalContainer, setModalContainer] = useState<HTMLDivElement | null>(
     null,
@@ -182,7 +263,10 @@ export const SidePanelForDesktop = () => {
       <SidePanelAskAiHandoffEffect
         onContinueChatFromFullWidth={handleContinueChatFromFullWidth}
       />
-      {isSidePanelOpened && (
+      {isRecordWindow && isSidePanelOpened && (
+        <StyledRecordWindowBackdrop onClick={closeSidePanelMenu} />
+      )}
+      {isSidePanelOpened && !isRecordWindow && (
         <ResizeHandle
           edge="left"
           min={SIDE_PANEL_CONSTRAINTS.min}
@@ -205,6 +289,8 @@ export const SidePanelForDesktop = () => {
         onTransitionEnd={handleTransitionEnd}
         onAnimationEnd={handleAnimationEnd}
         data-shrink-from-full-width={isShrinkingFromFullWidth}
+        data-record-window={isRecordWindow}
+        data-open={isSidePanelOpened}
         data-side-panel=""
         data-click-outside-id={SIDE_PANEL_CLICK_OUTSIDE_ID}
       >

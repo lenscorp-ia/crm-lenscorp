@@ -212,7 +212,7 @@ export const SidePanelTopBar = ({
   const lastChip = contextChips.at(-1);
 
   return (
-    <StyledInputContainer isMobile={isMobile}>
+    <StyledInputContainer isMobile={isMobile} data-side-panel-top-bar="">
       <SidePanelTopBarEscapeHotkeyEffect
         inputRef={inputRef}
         onEscape={handleSidePanelEscape}
