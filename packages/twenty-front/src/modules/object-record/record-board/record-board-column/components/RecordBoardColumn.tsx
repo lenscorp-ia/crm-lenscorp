@@ -18,7 +18,8 @@ import { RECORD_BOARD_COLUMN_DND_TYPE } from '@/object-record/record-board/recor
 import { DND_KIT_COLLISION_PRIORITY } from '@/ui/utilities/drag-and-drop/constants/DndKitCollisionPriority';
 
 const StyledColumn = styled.div`
-  background-color: ${themeCssVariables.background.primary};
+  background-color: ${themeCssVariables.grayScale.gray5};
+  border-radius: 0 0 20px 20px;
   display: flex;
   flex-direction: column;
   max-width: var(
@@ -29,6 +30,7 @@ const StyledColumn = styled.div`
     ${RECORD_BOARD_COLUMN_WIDTH_CSS_VARIABLE_NAME},
     ${RECORD_BOARD_COLUMN_WIDTH}px
   );
+  margin-right: 12px;
   padding: ${themeCssVariables.spacing[2]};
   padding-top: 0px;
   position: relative;

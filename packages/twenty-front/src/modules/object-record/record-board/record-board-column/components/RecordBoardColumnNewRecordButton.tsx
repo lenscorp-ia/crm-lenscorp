@@ -19,7 +19,7 @@ import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 const StyledNewButton = styled.button`
   align-items: center;
   align-self: baseline;
-  background-color: ${themeCssVariables.background.primary};
+  background-color: transparent;
   border: none;
   border-radius: ${themeCssVariables.border.radius.sm};
   color: ${themeCssVariables.font.color.tertiary};

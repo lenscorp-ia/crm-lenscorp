@@ -89,7 +89,7 @@
   --t-accent-accent6: color(display-p3 0.203 0.262 0.5);
   --t-accent-accent7: color(display-p3 0.245 0.309 0.575);
   --t-accent-accent8: color(display-p3 0.285 0.362 0.674);
-  --t-accent-accent9: color(display-p3 0.276 0.384 0.837);
+  --t-accent-accent9: color(display-p3 0.184 0.537 0.941);
   --t-accent-accent10: color(display-p3 0.354 0.445 0.866);
   --t-accent-accent11: color(display-p3 0.63 0.69 1);
   --t-accent-accent12: color(display-p3 0.848 0.881 0.99);
@@ -182,7 +182,7 @@
   --t-snack-bar-error-background-color: #ff173f2d;
   --t-snack-bar-warning-color: color(display-p3 0.9 0.45 0.2);
   --t-snack-bar-warning-background-color: #ff590039;
-  --t-snack-bar-info-color: color(display-p3 0.276 0.384 0.837);
+  --t-snack-bar-info-color: color(display-p3 0.184 0.537 0.941);
   --t-snack-bar-info-background-color: #3566ff57;
   --t-snack-bar-default-color: color(display-p3 0.922 0.922 0.922);
   --t-snack-bar-default-background-color: color(display-p3 1 1 1 / 0.059);
@@ -283,7 +283,7 @@
   --t-color-turquoise: color(display-p3 0.297 0.637 0.581);
   --t-color-cyan: color(display-p3 0.282 0.627 0.765);
   --t-color-sky: color(display-p3 0.585 0.877 0.983);
-  --t-color-blue: color(display-p3 0.276 0.384 0.837);
+  --t-color-blue: color(display-p3 0.184 0.537 0.941);
   --t-color-iris: color(display-p3 0.357 0.357 0.81);
   --t-color-violet: color(display-p3 0.417 0.341 0.784);
   --t-color-purple: color(display-p3 0.523 0.318 0.751);
@@ -349,7 +349,7 @@
   --t-color-blue6: color(display-p3 0.203 0.262 0.5);
   --t-color-blue7: color(display-p3 0.245 0.309 0.575);
   --t-color-blue8: color(display-p3 0.285 0.362 0.674);
-  --t-color-blue9: color(display-p3 0.276 0.384 0.837);
+  --t-color-blue9: color(display-p3 0.184 0.537 0.941);
   --t-color-blue10: color(display-p3 0.354 0.445 0.866);
   --t-color-blue11: color(display-p3 0.63 0.69 1);
   --t-color-blue12: color(display-p3 0.848 0.881 0.99);

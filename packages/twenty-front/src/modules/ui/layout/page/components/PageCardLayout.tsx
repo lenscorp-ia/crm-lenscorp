@@ -40,7 +40,7 @@ const StyledMainCardWrapper = styled.div`
 `;
 
 const StyledCard = styled.div`
-  background: ${themeCssVariables.background.primary};
+  background: ${themeCssVariables.grayScale.gray4};
   border-left: 1px solid ${themeCssVariables.border.color.medium};
   border-radius: 0;
   box-shadow: ${themeCssVariables.boxShadow.sidebar};

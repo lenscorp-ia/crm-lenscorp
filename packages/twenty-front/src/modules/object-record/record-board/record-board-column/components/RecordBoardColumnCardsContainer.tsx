@@ -18,6 +18,21 @@ const StyledColumnCardsContainer = styled.div`
 
 const StyledNewButtonContainer = styled.div`
   padding-bottom: ${themeCssVariables.spacing[4]};
+
+  &[data-empty='true'] {
+    align-items: center;
+    border: 2px dashed ${themeCssVariables.grayScale.gray6};
+    border-radius: 16px;
+    box-sizing: border-box;
+    display: flex;
+    height: 64px;
+    justify-content: center;
+    padding-bottom: 0;
+
+    & > button {
+      align-self: center;
+    }
+  }
 `;
 
 type RecordBoardColumnCardsContainerProps = {
@@ -63,7 +78,12 @@ export const RecordBoardColumnCardsContainer = ({
         orientation="horizontal"
         compact
       />
-      <StyledNewButtonContainer>
+      <StyledNewButtonContainer
+        data-empty={
+          recordIndexRecordIdsByGroup.length === 0 &&
+          !recordBoardShouldFetchMoreInColumn
+        }
+      >
         <RecordBoardColumnNewRecordButton />
       </StyledNewButtonContainer>
     </StyledColumnCardsContainer>

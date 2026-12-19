@@ -1,10 +1,14 @@
 import { APP_HEADER_HEIGHT } from '@/ui/layout/constants/AppHeaderHeight';
-import { useNavigationDrawerExpanded } from '@/navigation/hooks/useNavigationDrawerExpanded';
+import { useNavigationDrawerExpanded } from '@/ui/navigation/navigation-drawer/hooks/useNavigationDrawerExpanded';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useWorkspaceSurfaceHeaderPortal } from '@/ui/layout/hooks/useWorkspaceSurfaceHeaderPortal';
 import { Breadcrumb } from '@/ui/navigation/bread-crumb/components/Breadcrumb';
 import { type BreadcrumbProps } from '@/ui/navigation/bread-crumb/types/BreadcrumbProps';
 import { PAGE_ACTION_CONTAINER_CLICK_OUTSIDE_ID } from '@/ui/layout/page/constants/PageActionContainerClickOutsideId';
+import {
+  PageHeaderCurrentUser,
+  PageHeaderWorkspaceName,
+} from '@/ui/layout/page/components/PageHeaderWorkspaceAndUser';
 import { NavigationDrawerCollapseButton } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerCollapseButton';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
@@ -22,11 +26,12 @@ type PageCardHeaderProps = {
   actionButton?: ReactNode;
   centerTitle?: boolean;
   titleColor?: string;
+  isLargeTitle?: boolean;
 };
 
 const StyledHeader = styled.div<{ centerTitle?: boolean }>`
   align-items: center;
-  background-color: ${themeCssVariables.background.secondary};
+  background-color: ${themeCssVariables.grayScale.gray4};
   border-bottom: 1px solid ${themeCssVariables.border.color.medium};
   box-sizing: border-box;
   column-gap: ${themeCssVariables.spacing[2]};
@@ -50,12 +55,18 @@ const StyledLeft = styled.div`
   width: 100%;
 `;
 
-const StyledTitle = styled.div<{ titleColor?: string }>`
+const StyledTitle = styled.div<{
+  titleColor?: string;
+  isLargeTitle?: boolean;
+}>`
   align-items: center;
   color: ${({ titleColor }) =>
     titleColor ?? themeCssVariables.font.color.primary};
   display: flex;
-  font-size: ${themeCssVariables.font.size.md};
+  font-size: ${({ isLargeTitle }) =>
+    isLargeTitle
+      ? themeCssVariables.font.size.xl
+      : themeCssVariables.font.size.lg};
   font-weight: ${themeCssVariables.font.weight.semiBold};
   gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
@@ -81,6 +92,7 @@ const StyledRight = styled.div<{ centerTitle?: boolean }>`
 `;
 
 const StyledSurfaceTitle = styled(StyledTitle)`
+  font-size: ${themeCssVariables.font.size.md};
   overflow: hidden;
   width: 100%;
 `;
@@ -101,6 +113,7 @@ export const PageCardHeader = ({
   actionButton,
   centerTitle = false,
   titleColor,
+  isLargeTitle = false,
 }: PageCardHeaderProps) => {
   const isMobile = useIsMobile();
   const isNavigationDrawerExpanded = useNavigationDrawerExpanded();
@@ -160,8 +173,13 @@ export const PageCardHeader = ({
         {isDefined(breadcrumb)
           ? breadcrumb
           : isDefined(links) && <Breadcrumb links={links} />}
+        {!isDefined(breadcrumb) && !isDefined(links) && hasTitleContent && (
+          <PageHeaderWorkspaceName />
+        )}
         {!shouldCenterTitle && hasTitleContent && (
-          <StyledTitle titleColor={titleColor}>{titleContent}</StyledTitle>
+          <StyledTitle titleColor={titleColor} isLargeTitle={isLargeTitle}>
+            {titleContent}
+          </StyledTitle>
         )}
       </StyledLeft>
       {shouldCenterTitle && (
@@ -174,6 +192,7 @@ export const PageCardHeader = ({
         data-click-outside-id={PAGE_ACTION_CONTAINER_CLICK_OUTSIDE_ID}
       >
         {actionButton}
+        {!isMobile && <PageHeaderCurrentUser />}
       </StyledRight>
     </StyledHeader>
   );

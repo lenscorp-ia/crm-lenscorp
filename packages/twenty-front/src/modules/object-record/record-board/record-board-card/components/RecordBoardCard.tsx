@@ -1,38 +1,37 @@
-import { recordIndexCommandMenuDropdownPositionComponentState } from '@/command-menu-item/states/recordIndexCommandMenuDropdownPositionComponentState';
-import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getCommandMenuDropdownIdFromCommandMenuId';
-import { getCommandMenuIdFromRecordIndexId } from '@/command-menu-item/utils/getCommandMenuIdFromRecordIndexId';
 import { RecordBoardCardContext } from '@/object-record/record-board/record-board-card/contexts/RecordBoardCardContext';
 import { isRecordBoardCardActiveComponentFamilyState } from '@/object-record/record-board/states/isRecordBoardCardActiveComponentFamilyState';
 import { isRecordBoardCardFocusedComponentFamilyState } from '@/object-record/record-board/states/isRecordBoardCardFocusedComponentFamilyState';
-import { isRecordBoardCardSelectedComponentFamilyState } from '@/object-record/record-board/states/isRecordBoardCardSelectedComponentFamilyState';
+import { useOpenRecordContextMenu } from '@/object-record/record-selection/hooks/useOpenRecordContextMenu';
+import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
 
 import { useActiveRecordBoardCard } from '@/object-record/record-board/hooks/useActiveRecordBoardCard';
 import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/useFocusedRecordBoardCard';
 import { RecordBoardCardCellEditModePortal } from '@/object-record/record-board/record-board-card/anchored-portal/components/RecordBoardCardCellEditModePortal';
 import { RecordBoardCardCellHoveredPortal } from '@/object-record/record-board/record-board-card/anchored-portal/components/RecordBoardCardCellHoveredPortal';
+import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
+import { RecordBoardCardAvatar } from '@/object-record/record-board/record-board-card/components/RecordBoardCardAvatar';
 import { RecordBoardCardBody } from '@/object-record/record-board/record-board-card/components/RecordBoardCardBody';
 import { RecordBoardCardHeader } from '@/object-record/record-board/record-board-card/components/RecordBoardCardHeader';
 import { RECORD_BOARD_CARD_CLICK_OUTSIDE_ID } from '@/object-record/record-board/record-board-card/constants/RecordBoardCardClickOutsideId';
 import { RecordBoardCardComponentInstanceContext } from '@/object-record/record-board/record-board-card/states/contexts/RecordBoardCardComponentInstanceContext';
 import { recordBoardCardIsExpandedComponentState } from '@/object-record/record-board/record-board-card/states/recordBoardCardIsExpandedComponentState';
+import { isWhatsappUnreadRecord } from '@/object-record/record-board/record-board-card/utils/isWhatsappUnreadRecord';
 import { RecordBoardComponentInstanceContext } from '@/object-record/record-board/states/contexts/RecordBoardComponentInstanceContext';
 import { RecordCard } from '@/object-record/record-card/components/RecordCard';
 import { RecordDragMultiDragStack } from '@/object-record/record-drag/components/RecordDragMultiDragStack';
-import { isRecordIdPrimaryDragMultipleComponentFamilyState } from '@/object-record/record-drag/states/isRecordIdPrimaryDragMultipleComponentFamilyState';
+import { draggedRecordIdsComponentState } from '@/object-record/record-drag/states/draggedRecordIdsComponentState';
+import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { isRecordIdSecondaryDragMultipleComponentFamilyState } from '@/object-record/record-drag/states/isRecordIdSecondaryDragMultipleComponentFamilyState';
-import { primaryDraggedRecordIdComponentState } from '@/object-record/record-drag/states/primaryDraggedRecordIdComponentState';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
-import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
-import { useDisableDragSelectOnPointerDown } from '@/ui/utilities/drag-select/hooks/useDisableDragSelectOnPointerDown';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
-import { useAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyState';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebouncedCallback } from 'use-debounce';
@@ -42,6 +41,22 @@ const StyledCardContainer = styled.div<{ isPrimaryMultiDrag?: boolean }>`
   transform: ${({ isPrimaryMultiDrag }) =>
     isPrimaryMultiDrag ? 'scale(1.02)' : 'none'};
   z-index: ${({ isPrimaryMultiDrag }) => (isPrimaryMultiDrag ? '10' : 'auto')};
+`;
+
+const StyledCardLayout = styled.div`
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+`;
+
+const StyledCardContent = styled.div`
+  flex: 1;
+  min-width: 0;
+
+  & > :first-child {
+    height: 22px;
+  }
 `;
 
 const StyledBoardCardWrapper = styled.div`
@@ -54,13 +69,10 @@ export const RecordBoardCard = () => {
     RecordBoardCardContext,
   );
 
+  const { objectMetadataItem } = useContext(RecordBoardContext);
+
   const recordBoardId = useAvailableComponentInstanceIdOrThrow(
     RecordBoardComponentInstanceContext,
-  );
-
-  const isRecordIdPrimaryDragMultiple = useAtomComponentFamilyStateValue(
-    isRecordIdPrimaryDragMultipleComponentFamilyState,
-    { recordId },
   );
 
   const isRecordIdSecondaryDragMultiple = useAtomComponentFamilyStateValue(
@@ -68,9 +80,11 @@ export const RecordBoardCard = () => {
     { recordId },
   );
 
-  const primaryDraggedRecordId = useAtomComponentStateValue(
-    primaryDraggedRecordIdComponentState,
+  const draggedRecordIds = useAtomComponentStateValue(
+    draggedRecordIdsComponentState,
   );
+
+  const isMultiDragOverlay = isDragOverlay && draggedRecordIds.length > 1;
 
   const { currentView } = useGetCurrentViewOnly();
 
@@ -82,11 +96,10 @@ export const RecordBoardCard = () => {
       `record-board-card-${recordId}`,
     );
 
-  const [isRecordBoardCardSelected, setIsRecordBoardCardSelected] =
-    useAtomComponentFamilyState(
-      isRecordBoardCardSelectedComponentFamilyState,
-      recordId,
-    );
+  const isRecordSelected = useAtomComponentFamilyStateValue(
+    isRecordSelectedComponentFamilyState,
+    recordId,
+  );
 
   const isRecordBoardCardFocused = useAtomComponentFamilyStateValue(
     isRecordBoardCardFocusedComponentFamilyState,
@@ -104,43 +117,13 @@ export const RecordBoardCard = () => {
     },
   );
 
-  const commandMenuId = getCommandMenuIdFromRecordIndexId(recordBoardId);
+  const recordStore = useAtomFamilyStateValue(recordStoreFamilyState, recordId);
 
-  const commandMenuDropdownId =
-    getCommandMenuDropdownIdFromCommandMenuId(commandMenuId);
-
-  const setRecordIndexCommandMenuDropdownPosition = useSetAtomComponentState(
-    recordIndexCommandMenuDropdownPositionComponentState,
-    commandMenuDropdownId,
-  );
-
-  const { openDropdown } = useOpenDropdown();
+  const { openRecordContextMenu } = useOpenRecordContextMenu();
 
   const { openRecordFromIndexView } = useOpenRecordFromIndexView();
   const { activateBoardCard } = useActiveRecordBoardCard(recordBoardId);
   const { unfocusBoardCard } = useFocusedRecordBoardCard(recordBoardId);
-
-  const {
-    onPointerCancel: handlePointerCancel,
-    onPointerDown: handlePointerDown,
-    onPointerUp: handlePointerUp,
-  } = useDisableDragSelectOnPointerDown();
-
-  const handleContextMenuOpen = (event: React.MouseEvent) => {
-    event.preventDefault();
-    setIsRecordBoardCardSelected(true);
-    setRecordIndexCommandMenuDropdownPosition({
-      x: event.clientX,
-      y: event.clientY,
-    });
-    openDropdown({
-      dropdownComponentInstanceIdFromProps: commandMenuDropdownId,
-      globalHotkeysConfig: {
-        enableGlobalHotkeysWithModifiers: true,
-        enableGlobalHotkeysConflictingWithKeyboard: false,
-      },
-    });
-  };
 
   const handleCardClick = () => {
     activateBoardCard({ rowIndex, columnIndex });
@@ -154,12 +137,6 @@ export const RecordBoardCard = () => {
     }
   }, 800);
 
-  const isDraggingThisCard =
-    !isDragOverlay &&
-    (isRecordIdPrimaryDragMultiple ||
-      isRecordIdSecondaryDragMultiple ||
-      primaryDraggedRecordId === recordId);
-
   return (
     <RecordBoardCardComponentInstanceContext.Provider
       value={{
@@ -168,31 +145,37 @@ export const RecordBoardCard = () => {
     >
       <StyledBoardCardWrapper
         data-click-outside-id={RECORD_BOARD_CARD_CLICK_OUTSIDE_ID}
-        onContextMenu={handleContextMenuOpen}
-        onPointerCancel={handlePointerCancel}
-        onPointerDown={handlePointerDown}
-        onPointerUp={handlePointerUp}
+        onContextMenu={(event) => openRecordContextMenu({ event, recordId })}
       >
-        <StyledCardContainer
-          isPrimaryMultiDrag={isDragOverlay && isRecordIdPrimaryDragMultiple}
-        >
-          {isDragOverlay && isRecordIdPrimaryDragMultiple && (
-            <RecordDragMultiDragStack />
-          )}
+        <StyledCardContainer isPrimaryMultiDrag={isMultiDragOverlay}>
+          {isMultiDragOverlay && <RecordDragMultiDragStack />}
           <RecordCard
-            data-selected={isRecordBoardCardSelected}
+            data-selected={isRecordSelected}
             data-focused={isRecordBoardCardFocused}
             data-active={isRecordBoardCardActive}
+            data-whatsapp-unread={isWhatsappUnreadRecord(recordStore)}
             onMouseLeave={onMouseLeaveBoard}
             onClick={handleCardClick}
-            isDragging={isDraggingThisCard}
+            isDragging={!isDragOverlay && isRecordIdSecondaryDragMultiple}
           >
-            <RecordBoardCardHeader />
-            <Collapsible
-              isExpanded={recordBoardCardIsExpanded || !isCompactModeActive}
-            >
-              <RecordBoardCardBody />
-            </Collapsible>
+            <StyledCardLayout>
+              {isDefined(recordStore) && (
+                <RecordBoardCardAvatar
+                  objectNameSingular={objectMetadataItem.nameSingular}
+                  record={recordStore}
+                />
+              )}
+              <StyledCardContent>
+                <RecordBoardCardHeader />
+                <Collapsible.Root
+                  open={recordBoardCardIsExpanded || !isCompactModeActive}
+                >
+                  <Collapsible.Panel>
+                    <RecordBoardCardBody />
+                  </Collapsible.Panel>
+                </Collapsible.Root>
+              </StyledCardContent>
+            </StyledCardLayout>
           </RecordCard>
         </StyledCardContainer>
         {!isDragOverlay && (
